@@ -1,0 +1,20 @@
+{
+  "connector_kind": "cli",
+  "server_key": "siyuan",
+  "display_name": "SiYuan",
+  "display_name_cn": "思源笔记",
+  "description": "Search, read, write and organize documents, blocks, notebooks, tags and daily notes in your local SiYuan workspace. Runs entirely on your machine: no API token, no cloud relay.",
+  "version": "1.0.0",
+  "provider_name": "SiYuan",
+  "category_code": "productivity",
+  "clients": [
+    "desktop"
+  ],
+  "auth_type": "none",
+  "tags": [
+    "笔记",
+    "知识库",
+    "本地",
+    "CLI"
+  ]
+}

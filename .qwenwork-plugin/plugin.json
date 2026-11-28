@@ -1,0 +1,25 @@
+{
+  "name": "siyuan",
+  "displayName": "SiYuan",
+  "displayNameEn": "SiYuan",
+  "displayNameCn": "思源笔记",
+  "version": "1.0.0",
+  "description": "Search, read, write and organize documents, blocks, notebooks, tags and daily notes in your local SiYuan workspace. Runs entirely on your machine: no API token, no cloud relay.",
+  "descriptionEn": "Search, read, write and organize documents, blocks, notebooks, tags and daily notes in your local SiYuan workspace. Runs entirely on your machine: no API token, no cloud relay.",
+  "descriptionZh": "在本机思源笔记工作空间中搜索、阅读、编写和整理文档、内容块、笔记本、标签与日记。全部操作在本机完成，不需要 API token，也不经过云端中转。",
+  "author": {
+    "name": "SiYuan",
+    "url": "https://b3log.org/siyuan"
+  },
+  "category": "productivity",
+  "tags": [
+    "notes",
+    "knowledge-base",
+    "local-first",
+    "cli"
+  ],
+  "icon": "assets/icon.png",
+  "skills": [
+    "skills/siyuan"
+  ]
+}
