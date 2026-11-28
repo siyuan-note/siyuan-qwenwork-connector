@@ -54,7 +54,7 @@ CONNECTOR_KEYS = {
     "description", "version", "provider_name", "category_code", "clients",
     "auth_type",
 }
-PLATFORM_RE = re.compile(r"^(windows|darwin|linux|harmonyos)_(amd64|arm64|x64)$")
+PLATFORM_RE = re.compile(r"^(windows|darwin|linux)_(amd64|arm64)$")
 # Platforms actually installed and exercised on a real device. The market
 # rejects connectors that claim untested targets, so anything else in bin/ is a
 # hard error: add the platform here only after running smoke_test.py on it.
@@ -174,8 +174,16 @@ def check_plugin(report: Report) -> dict | None:
         if entry.endswith("/"):
             report.error(f"plugin.json skills entry must not end with a slash: {entry!r}")
             continue
-        if not (ROOT / entry / "SKILL.md").is_file():
-            report.error(f"plugin.json skills entry has no SKILL.md: {entry}")
+        # The client resolves each entry to a skill file, not a directory:
+        # anything that does not end in /SKILL.md is rejected as an invalid
+        # skill path at install time.
+        if not entry.endswith("/SKILL.md"):
+            report.error(
+                f"plugin.json skills entry must point to a SKILL.md file: {entry!r}"
+            )
+            continue
+        if not (ROOT / entry).is_file():
+            report.error(f"plugin.json skills entry not found: {entry}")
 
     icon = manifest.get("icon")
     if icon:
@@ -280,8 +288,8 @@ def check_skills(report: Report, manifest: dict | None) -> None:
             report.error(f"skills/{skill_dir.name} has no SKILL.md")
             continue
         rel_dir = f"skills/{skill_dir.name}"
-        if declared and rel_dir not in declared:
-            report.warn(f"{rel_dir} is not declared in plugin.json skills")
+        if declared and f"{rel_dir}/SKILL.md" not in declared:
+            report.warn(f"{rel_dir}/SKILL.md is not declared in plugin.json skills")
 
         text = skill_file.read_text(encoding="utf-8")
         if not text.startswith("---"):
