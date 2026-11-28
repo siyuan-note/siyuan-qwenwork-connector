@@ -46,6 +46,10 @@ CATEGORY_CODES = {
 }
 CLIENTS = {"qwenwork", "desktop"}
 PLATFORM_RE = re.compile(r"^(windows|darwin|linux|harmonyos)_(amd64|arm64|x64)$")
+# Platforms actually installed and exercised on a real device. The market
+# rejects connectors that claim untested targets, so anything else in bin/ is a
+# hard error: add the platform here only after running smoke_test.py on it.
+VERIFIED_PLATFORMS = {"windows_amd64"}
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*[a-z0-9]$")
 SERVER_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,127}$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
@@ -233,6 +237,12 @@ def check_bin(report: Report) -> None:
     for platform_dir in platforms:
         if not PLATFORM_RE.match(platform_dir.name):
             report.error(f"bin/{platform_dir.name} must be named <os>_<arch>")
+            continue
+        if platform_dir.name not in VERIFIED_PLATFORMS:
+            report.error(
+                f"bin/{platform_dir.name} is not verified; run smoke_test.py on that platform "
+                "and add it to VERIFIED_PLATFORMS before shipping"
+            )
             continue
         files = [p for p in platform_dir.iterdir() if p.is_file()]
         if len(files) != 1:

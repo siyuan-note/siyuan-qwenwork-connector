@@ -377,6 +377,9 @@ func kernelCandidates() []string {
 	var roots []string
 	switch runtime.GOOS {
 	case "windows":
+		// Registry first: it is the only source that knows about installs on
+		// drives other than the system one (D:\Program Files\SiYuan et al).
+		roots = append(roots, windowsInstallRoots()...)
 		if v := os.Getenv("LOCALAPPDATA"); v != "" {
 			roots = append(roots, filepath.Join(v, "Programs", "SiYuan"))
 		}

@@ -119,7 +119,7 @@ JSON 结构：`{"blocks": [...], "matchedBlockCount": N, "matchedRootCount": N, 
 - `system` — 系统信息，`system fonts` 列字体
 - `file` — 工作空间文件操作；`asset` — 资源文件
 
-`serve` 是唯一长驻子命令，用来启动内核 HTTP 服务；本插件不需要它，不要为了「连接」去启动 `serve`。
+`serve` 是唯一长驻子命令，用来启动内核 HTTP 服务；本连接器不需要它，不要为了「连接」去启动 `serve`。
 
 ## 不对外暴露的能力
 

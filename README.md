@@ -30,9 +30,11 @@
 
 ## 包结构
 
+千问办公把这类产物叫**连接器**（CLI 连接器），入口是「扩展 → 连接器」。包内清单目录按平台规定固定叫 `.qwenwork-plugin/`，这是平台的路径约定，不代表产品形态是插件。
+
 ```
 siyuan/
-├── .qwenwork-plugin/plugin.json   # 安装 ZIP 清单（套件格式）
+├── .qwenwork-plugin/plugin.json   # 安装 ZIP 清单（平台固定路径）
 ├── connector.json                 # 配置 ZIP 清单：connector_kind=cli, clients=[desktop]
 ├── bin/windows_amd64/siyuan.exe   # 契约包装器，其余命令转给内核 CLI
 ├── skills/siyuan/
@@ -50,7 +52,7 @@ siyuan/
 
 ## 构建
 
-需要 Go 1.21+ 与 Python 3.9+，无第三方依赖。
+需要 Go 1.21+ 与 Python 3.9+。构建期只依赖 `golang.org/x/sys`（读注册表与枚举本地磁盘），产物是静态二进制，运行期零依赖。
 
 ```bash
 python3 scripts/build_bin.py -t windows_amd64   # 或在 Windows 上直接 python3 scripts/build_bin.py
@@ -59,6 +61,10 @@ python3 scripts/build.py                        # 校验 + dist/ 下生成两个
 ```
 
 `build.py` 会检查：清单字段与版本一致性、分类码合法性、`bin/` 目录命名与可执行文件数量、SKILL.md frontmatter、图标尺寸、以及压缩后 50 MiB / 2048 条目 / 解压 512 MiB 的上限。
+
+**投放平台闸门**：`build.py` 里的 `VERIFIED_PLATFORMS` 目前只有 `windows_amd64`。其他平台虽然能交叉编译（CI 用 `--verify` 只做编译检查，不落盘），但必须先在该平台真机跑通 `smoke_test.py` 才能加进白名单并打包——平台禁止宣称未经设备验收的投放端。
+
+内核定位顺序：`SIYUAN_CLI_BIN` / `SIYUAN_KERNEL_BIN` → 已保存的配置 → 注册表卸载项 → 常见安装目录 → 本地固定磁盘扫描 → PATH。全程不调用 `reg.exe`、`where.exe` 等外部程序，避免被安全软件拦截，也不会因为挂载的网络磁盘卡住。
 
 ## 提交
 

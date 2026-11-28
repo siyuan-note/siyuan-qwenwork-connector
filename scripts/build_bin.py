@@ -22,6 +22,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -44,10 +45,10 @@ def host_target() -> str:
     return f"{system}_{machine}"
 
 
-def build_one(target: str) -> Path:
+def build_one(target: str, root: Path = BIN_DIR) -> Path:
     goos, goarch = TARGETS[target]
     name = "siyuan.exe" if goos == "windows" else "siyuan"
-    out_dir = BIN_DIR / target
+    out_dir = root / target
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / name
 
@@ -70,6 +71,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Cross-compile the siyuan CLI shim.")
     parser.add_argument("-t", "--targets", default="",
                         help="comma separated os_arch list, or 'all' (default: current platform)")
+    parser.add_argument("--verify", default="",
+                        help="comma separated os_arch list compiled to a throwaway directory; "
+                             "only proves the code cross-compiles, nothing lands in bin/")
     parser.add_argument("--clean", action="store_true", help="remove bin/ before building")
     args = parser.parse_args()
 
@@ -94,6 +98,19 @@ def main() -> int:
 
     for target in targets:
         build_one(target)
+
+    if args.verify:
+        verify = [t.strip() for t in args.verify.split(",") if t.strip()]
+        unknown = [t for t in verify if t not in TARGETS]
+        if unknown:
+            print(f"error: unknown targets {unknown}", file=sys.stderr)
+            return 1
+        tmp = Path(tempfile.mkdtemp(prefix="siyuan-cli-verify-"))
+        try:
+            for target in verify:
+                build_one(target, tmp)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
     return 0
 
 
