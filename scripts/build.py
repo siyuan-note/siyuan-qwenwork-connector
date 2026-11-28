@@ -47,6 +47,13 @@ CATEGORY_CODES = {
     "industry_data", "marketing", "productivity", "project_management",
 }
 CLIENTS = {"qwenwork", "desktop"}
+# Keys the "Import Configuration" importer understands. Anything else makes it
+# fail with "不支持此字段" and the whole ZIP is rejected.
+CONNECTOR_KEYS = {
+    "connector_kind", "server_key", "display_name", "display_name_cn",
+    "description", "version", "provider_name", "category_code", "clients",
+    "auth_type",
+}
 PLATFORM_RE = re.compile(r"^(windows|darwin|linux|harmonyos)_(amd64|arm64|x64)$")
 # Platforms actually installed and exercised on a real device. The market
 # rejects connectors that claim untested targets, so anything else in bin/ is a
@@ -195,6 +202,12 @@ def check_connector(report: Report, manifest: dict | None) -> None:
     connector = load_json(ROOT / "connector.json", report)
     if connector is None:
         return
+
+    # The importer rejects the whole ZIP when it meets a field it does not know
+    # ("不支持此字段"), so keep connector.json to the documented key set.
+    unknown = sorted(set(connector) - CONNECTOR_KEYS)
+    if unknown:
+        report.error(f"connector.json has unsupported fields: {unknown}")
 
     if connector.get("connector_kind") != "cli":
         report.error('connector.json connector_kind must be "cli"')

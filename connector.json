@@ -10,11 +10,5 @@
   "clients": [
     "desktop"
   ],
-  "auth_type": "none",
-  "tags": [
-    "笔记",
-    "知识库",
-    "本地",
-    "CLI"
-  ]
+  "auth_type": "none"
 }
