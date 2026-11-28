@@ -300,8 +300,20 @@ func delegate(args []string) int {
 	}
 
 	forward := args
+	prefix := make([]string, 0, 4)
+	// The kernel rewrites ~/.config/siyuan/workspace.json on every data
+	// command. Under a sandboxed shell that is a write outside the task
+	// workspace, so every single call raises a permission prompt. Point the
+	// kernel at a scratch home instead: the bound workspace is pinned with -w
+	// anyway, so the real registry is never needed.
+	if home := scratchHome(args); home != "" {
+		prefix = append(prefix, "--home-dir", home)
+	}
 	if ws := configuredWorkspace(); ws != "" && !hasWorkspaceFlag(args) {
-		forward = append([]string{"-w", ws}, args...)
+		prefix = append(prefix, "-w", ws)
+	}
+	if len(prefix) > 0 {
+		forward = append(prefix, args...)
 	}
 
 	cmd := exec.Command(kernel, forward...)
@@ -329,6 +341,54 @@ func hasWorkspaceFlag(args []string) bool {
 		}
 	}
 	return false
+}
+
+func hasHomeFlag(args []string) bool {
+	for _, arg := range args {
+		if arg == "--home-dir" || strings.HasPrefix(arg, "--home-dir=") {
+			return true
+		}
+	}
+	return false
+}
+
+// firstCommand returns the first positional argument, skipping flags so that
+// `siyuan -f json workspace list` is still recognised as a workspace command.
+func firstCommand(args []string) string {
+	for _, arg := range args {
+		if !strings.HasPrefix(arg, "-") {
+			return arg
+		}
+	}
+	return ""
+}
+
+// scratchHome prepares a throwaway home directory for the kernel and returns
+// its path, or "" when the kernel should keep using the real one.
+//
+// `workspace` subcommands are excluded: they read the real registry to list the
+// user's workspaces, and only read it. Everything else gets the scratch home so
+// that the kernel's config bookkeeping stays inside the temp directory instead
+// of touching ~/.config/siyuan on every call.
+func scratchHome(args []string) string {
+	if hasHomeFlag(args) {
+		return ""
+	}
+	if cmd := firstCommand(args); cmd == "workspace" || cmd == "serve" {
+		return ""
+	}
+
+	root := filepath.Join(os.TempDir(), "siyuan-qwenwork-home")
+	confDir := filepath.Join(root, ".config", "siyuan")
+	if err := os.MkdirAll(confDir, 0o755); err != nil {
+		return ""
+	}
+	if ws := configuredWorkspace(); ws != "" {
+		if data, err := json.Marshal([]string{ws}); err == nil {
+			_ = os.WriteFile(filepath.Join(confDir, "workspace.json"), data, 0o600)
+		}
+	}
+	return root
 }
 
 func configuredWorkspace() string {
@@ -503,6 +563,16 @@ func configPath() string {
 func homeDir() string {
 	if v := os.Getenv("SIYUAN_QWENWORK_HOME"); v != "" {
 		return v
+	}
+	// A sandboxed shell usually rewrites HOME but leaves USERPROFILE alone, so
+	// read the real profile first: the connection state lives there.
+	if runtime.GOOS == "windows" {
+		if v := os.Getenv("USERPROFILE"); v != "" {
+			return v
+		}
+		if drive, path := os.Getenv("HOMEDRIVE"), os.Getenv("HOMEPATH"); drive != "" && path != "" {
+			return drive + path
+		}
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {
