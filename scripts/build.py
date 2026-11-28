@@ -38,7 +38,9 @@ SKILLS_DIR = ROOT / "skills"
 ICON = ROOT / "assets" / "icon.png"
 
 INSTALL_ROOT_DIRS = ("skills", "bin", "assets")
-INSTALL_ROOT_FILES = ("README.md",)
+# README.md stays in the repository only: it carries internal rationale about
+# the platform's constraints, which does not belong in a marketplace package.
+INSTALL_ROOT_FILES: tuple[str, ...] = ()
 
 CATEGORY_CODES = {
     "data_storage", "HR", "design", "developer_tools", "ecommerce_retail",
