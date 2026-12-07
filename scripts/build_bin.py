@@ -63,7 +63,12 @@ def build_one(target: str, root: Path = BIN_DIR) -> Path:
     ]
     print(f"build {target}: {' '.join(cmd)}")
     subprocess.run(cmd, cwd=ROOT, env=env, check=True)
-    print(f"  -> {out.relative_to(ROOT).as_posix()} ({out.stat().st_size} bytes)")
+    try:
+        shown = out.relative_to(ROOT).as_posix()
+    except ValueError:
+        # --verify builds into a throwaway dir outside the repo
+        shown = out.as_posix()
+    print(f"  -> {shown} ({out.stat().st_size} bytes)")
     return out
 
 
