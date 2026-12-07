@@ -90,7 +90,8 @@ def main() -> int:
         shutil.rmtree(BIN_DIR)
 
     if not args.targets:
-        targets = [host_target()]
+        # --verify alone must not drop anything into bin/ (it only proves the code cross-compiles)
+        targets = [] if args.verify else [host_target()]
     elif args.targets == "all":
         targets = list(TARGETS)
     else:
